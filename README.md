@@ -31,6 +31,6 @@ Riscos, notas e itens adicionados no app nunca vão para o GitHub. Os nomes da f
 
 ## Mudar os itens pré-carregados
 
-Edite o bloco `DADOS`, no começo do script em `index.html`. Os itens são separados por `|`.
+Edite o bloco `DADOS`, no começo do script em `index.html`. Cada tipo começa com um emoji e um espaço, e os itens são separados por `|`.
 Mudar o texto de um item já riscado cria um item novo, e o risco antigo não o acompanha.
 O arquivo é público: não escreva nele o nome de quem vocês não gostam. Adicione-o dentro do app.
