@@ -33,7 +33,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .top{display:flex;align-items:center;gap:8px}
 h1{flex:1;min-width:0;font-size:clamp(1.625rem,8.7vw,2.125rem);line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:0}
 .marca{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-size:clamp(1rem,5vw,1.25rem);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-.marca img{border-radius:10px;flex:none}
+.marca .logo{width:38px;height:38px;margin:0;border-radius:10px;box-shadow:none;flex:none}
 .rot{display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;flex:none;margin:22px 0 0;padding:9px 18px 9px 13px;border-radius:14px;background:var(--c);color:#fff;font-size:1.25rem;font-weight:650;letter-spacing:-.01em;line-height:1.2}
 .rc>.rot.mini{display:inline-flex;gap:5px;margin:0 0 6px;padding:4px 10px 4px 7px;border-radius:8px;background:var(--tint);color:var(--pen);font-size:.8125rem;letter-spacing:0}.mini svg.i{width:16px;height:16px}
 .rb,.gear{height:44px;border-radius:22px;background:var(--sheet);box-shadow:var(--sh)}
@@ -252,6 +252,7 @@ function ordena(v){const l=i=>mk(ui.me,i.id).l,t=i=>l(i)?mk(ui.me,i.id).t:0,f=i=
   c={az:()=>0,za:(a,b)=>az(b,a),risc:(a,b)=>l(b)-l(a),falta:(a,b)=>!!l(a)-!!l(b),rec:(a,b)=>t(b)-t(a),fam:(a,b)=>f(b)-f(a)}[ui.ord];return[...v].sort((a,b)=>c(a,b)||az(a,b))}
 const nome=id=>S.items[id]?.name||BASE[id]?.name;
 
+const LOGO='<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#2c3c96"/><path d="M50 77C20 58 23 28 38 28c7 0 10 5 12 9 2-4 5-9 12-9 15 0 18 30-12 49z" fill="#fff"/><path d="M16 60C23 60 24 34 31 34S36 66 42 66 47 33 53 33 58 67 64 67 69 36 74 36 80 48 84 44" fill="none" stroke="#e8304c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ic=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,NOTA=ic('<path d="M5 5h14v10H11l-4 4v-4H5z"/>'),av=m=>`<span class="av" aria-hidden="true">${esc([...m.name][0])}</span>`;
 const SETAS='<path d="M8 5v14M4.500 15.500L8 19l3.500-3.500M16 19V5M12.500 8.500L16 5l3.500 3.500"/>',GENTE='<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.300.8 3.500 2.600 3.500 5.500"/>';
 const linhaBtn=i=>{const l=mk(ui.me,i.id).l,n=mk(ui.me,i.id).n;return`<span class="w"><span class="s${l}">${esc(i.name)}</span></span><span class="lv">${n?`${NOTA}<span class="sr">Com nota </span>`:""}${l?`<span>${NIV[l]}</span>`:""}</span><span class="med m${l}" aria-hidden="true"><i></i><i></i><i></i></span>`};
@@ -262,7 +263,7 @@ function render(){
   $("#nav").hidden=false;
   $("#nav").innerHTML="<div>"+Object.entries(DADOS).map(([k,d])=>`<button data-a="cat" data-v="${k}" class="p" style="--c:${d.cor}" ${k===ui.cat&&!ui.res?'aria-current="page"':""}><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d.icone}</svg>${d.nome}</button>`).join("")+"</div>";
   if(ui.res)return resumo(M);
-  $("#app").innerHTML=`<div class="top"><span class="marca"><img src="icon-192.png" alt="" width="38" height="38" onerror="this.remove()"><span>Não gosto</span></span><button class="rb" data-a="res">Resumo</button><button class="gear" data-a="cfg" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+  $("#app").innerHTML=`<div class="top"><span class="marca">${LOGO}<span>Não gosto</span></span><button class="rb" data-a="res">Resumo</button><button class="gear" data-a="cfg" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
   <h1 class="rot p" style="--c:${c.cor}">${ic(c.icone)}${c.nome}</h1>
   <div class="who" role="group" aria-label="De quem é a lista">${M.map(m=>`<button class="p" style="--c:${m.color}" data-a="me" data-v="${esc(m.id)}" aria-pressed="${m.id===ui.me}">${av(m)}<span>${esc(m.name)}</span></button>`).join("")}<button data-a="me" data-v="*" aria-pressed="${ui.me==="*"}"><span class="av" aria-hidden="true">${ic(GENTE)}</span><span>Família</span></button></div>
   ${eu?`<div class="fw">${ic('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>')}<input class="find" type="search" enterkeyhint="done" maxlength="60" aria-label="${c.exemplo}" placeholder="Buscar ou adicionar" value="${esc(ui.q)}"><button class="ob" id="ord" data-a="ord" aria-label="Ordenar itens">${ic(SETAS)}</button></div>`:""}<div id="list" class="p" style="--c:${eu?.color||"#000"}"></div>`;
@@ -304,7 +305,7 @@ async function enviaTxt(){const co=comum();let t="Não gosto: resumo da família
   for(const m of S.fam){const l=Object.keys(DADOS).map(c=>[c,riscados(m.id,c)]).filter(x=>x[1].length);if(l.length)t+=`\n${m.name}\n`+l.map(([c,r])=>`- ${DADOS[c].nome}: ${r.map(i=>i.name+(i.l===3?" (detesta)":"")).join(", ")}`).join("\n")+"\n"}
   if(navigator.share)try{return await navigator.share({text:t})}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(t);toast("Resumo copiado.")}catch(e){toast("Não foi possível enviar por este navegador.")}}
-function inicio(){$("#nav").hidden=true;const topo=`<img class="logo" src="icon-192.png" alt="" onerror="this.remove()"><h1>Não gosto</h1>`;
+function inicio(){$("#nav").hidden=true;const topo=`${LOGO}<h1>Não gosto</h1>`;
   $("#app").innerHTML=`<div class="start p" style="--c:${CORES[1]}">${topo}${S.fam.length?`<p>Cada um risca o que não gosta. Quem é você?</p><div class="eu card">${S.fam.map(m=>`<button class="p" style="--c:${m.color}" data-a="me" data-v="${esc(m.id)}">${av(m)}<span>${esc(m.name)}</span></button>`).join("")}</div>`
   :`<p>Uma lista para cada um da família riscar o que não gosta.</p><label>Código da família<input id="cd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui o código que recebeu"></label><button class="btn" data-a="liga">Entrar</button><button class="btn alt" data-a="nomes">Começar uma lista nova</button>`}</div>`}
 function sheetNomes(){abre(`<h3>Nomes da família</h3><p>Até quatro pessoas. Os nomes ficam só com vocês, nunca na página do app.</p><form id="fn">${[0,1,2,3].map(k=>`<label>Pessoa ${k+1}<input maxlength="30" autocomplete="off" value="${esc(S.fam[k]?.name||"")}" ${S.fam[k]?"required":""}></label>`).join("")}<button class="btn">Salvar nomes</button></form>`)}
@@ -343,7 +344,7 @@ async function exporta(){const txt=JSON.stringify(S),dia=new Date().toLocaleDate
     if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=`nao-gosto-${dia}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast("Arquivo salvo nos downloads.")}
 /* Confere se há versão nova ao abrir e ao voltar para o app. Tenta recarregar uma vez por versão, para nunca entrar em laço */
-const VERSAO=7;
+const VERSAO=8;
 async function nova(pediu){let v;try{v=(await(await fetch("versao.json",{cache:"no-store"})).json()).v}catch(e){if(pediu)toast("Sem conexão. Tente de novo com internet.");return}
   if(!(v>VERSAO)){if(pediu)toast("Você já está na versão mais nova.");return}
   let t;try{t=sessionStorage.getItem("ng-v");if(!pediu&&(t==v||$("#dlg").open||document.activeElement?.matches?.("input,textarea")))return;sessionStorage.setItem("ng-v",v)}catch(e){if(!pediu)return}

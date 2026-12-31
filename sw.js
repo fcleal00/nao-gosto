@@ -1,5 +1,5 @@
 // Faz o app abrir sem internet. Online, sempre confere com o servidor antes de usar a cópia guardada.
-const CACHE = "nao-gosto-7";
+const CACHE = "nao-gosto-8";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())
