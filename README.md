@@ -14,6 +14,7 @@ Lista do que cada um da família não gosta: pessoas, comida, restaurantes, luga
 - **Android:** abra o endereço no Chrome, toque no menu de três pontos e em **Adicionar à tela inicial** ou **Instalar app**.
 
 Quando você troca os arquivos no GitHub, os aparelhos recebem a versão nova na próxima abertura com internet.
+A cada mudança, aumente o mesmo número em três lugares: `versao.json`, `VERSAO` em `index.html` e `CACHE` em `sw.js`. É ele que avisa os aparelhos.
 
 ## Sincronizar os aparelhos
 

@@ -331,7 +331,8 @@ function sheetCfg(){const rem=Object.values(S.items).some(i=>i.del);
   abre(`<div id="cfg"><h3>Ajustes</h3><h4>Sincronizar os celulares</h4>${N.on?`<p id="st" role="status" class="${falha?"mal":""}">${estado()}</p><button class="btn" data-a="cod">Enviar código para a família</button><div class="lst" style="margin-top:12px"><button class="rowb" data-a="off">${ic('<path d="M12 4v8M7 7a7 7 0 1 0 10 0"/>')}<span>Desligar neste aparelho</span></button></div>`:
   `<p>O que um riscar aparece para os outros, no iPhone e no Android.</p><label>Código da família<input id="cd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui o código que recebeu"></label><button class="btn" data-a="liga">Ligar sincronização</button><div class="lst" style="margin-top:12px"><button class="rowb" data-a="cria">${ic('<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>')}<span>Criar o código da família</span></button></div>`}
   <h4>Família</h4><div class="lst"><button class="rowb" data-a="nomes">${ic('<path d="M4 20l1-4L16 5l3 3L8 19z"/>')}<span>Mudar os nomes</span></button><button class="rowb" data-a="limpar">${ic('<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/>')}<span>Limpar riscos</span></button>${rem?`<button class="rowb" data-a="rest">${ic('<path d="M4 10h10a5 5 0 0 1 0 10h-3M8 6l-4 4 4 4"/>')}<span>Trazer de volta itens removidos</span></button>`:""}</div>
-  <h4>Cópia em arquivo</h4><div class="lst"><button class="rowb" data-a="exp">${ic('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>')}<span>Salvar cópia das listas</span></button><button class="rowb" data-a="imp">${ic('<path d="M12 15V4M8 8l4-4 4 4M5 20h14"/>')}<span>Abrir cópia e somar</span></button></div></div>`)}
+  <h4>Cópia em arquivo</h4><div class="lst"><button class="rowb" data-a="exp">${ic('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>')}<span>Salvar cópia das listas</span></button><button class="rowb" data-a="imp">${ic('<path d="M12 15V4M8 8l4-4 4 4M5 20h14"/>')}<span>Abrir cópia e somar</span></button></div>
+  <h4>Versão ${VERSAO}</h4><div class="lst"><button class="rowb" data-a="nova">${ic('<path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v4.500h-4.500"/>')}<span>Buscar atualização</span></button></div></div>`)}
 async function sheetCria(){N.seg??=b64(crypto.getRandomValues(new Uint8Array(16)));saveN();const id=(await chaves(N.seg)).id;REGRAS=JSON.stringify({rules:{[id]:{".read":true,".write":true,"$aparelho":{".validate":"newData.isString() && newData.val().length < 300000"}}}},null,2);
   abre(`<h3>Criar o código da família</h3><p>Só uma pessoa faz isto, uma vez. O banco é do Google, gratuito, e guarda as listas embaralhadas: só quem tem o código consegue ler.</p>
   <ol><li>Entre em <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> com sua conta Google e crie um projeto. O plano é o Spark, sem cartão.</li><li>No menu, abra <b>Databases &amp; Storage</b>, depois <b>Realtime Database</b>, e toque em <b>Create database</b>. Escolha <b>Locked mode</b> e a localização Bélgica.</li><li>Na aba <b>Rules</b>, apague tudo, cole as regras e toque em <b>Publish</b>.<button class="btn alt" data-a="regras">Copiar regras</button></li><li>Na aba <b>Data</b>, copie o endereço do banco e cole aqui.<input id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Endereço do banco" placeholder="https://...firebasedatabase.app" value="${esc(N.url||"")}"></li></ol><button class="btn" data-a="testa">Testar e ligar</button>`)}
@@ -341,6 +342,15 @@ async function exporta(){const txt=JSON.stringify(S),dia=new Date().toLocaleDate
   for(const[ext,type]of[["json","application/json"],["txt","text/plain"]]){const f=new File([txt],`nao-gosto-${dia}.${ext}`,{type});
     if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=`nao-gosto-${dia}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast("Arquivo salvo nos downloads.")}
+/* Confere se há versão nova ao abrir e ao voltar para o app. Tenta recarregar uma vez por versão, para nunca entrar em laço */
+const VERSAO=7;
+async function nova(pediu){let v;try{v=(await(await fetch("versao.json",{cache:"no-store"})).json()).v}catch(e){if(pediu)toast("Sem conexão. Tente de novo com internet.");return}
+  if(!(v>VERSAO)){if(pediu)toast("Você já está na versão mais nova.");return}
+  let t;try{t=sessionStorage.getItem("ng-v");if(!pediu&&(t==v||$("#dlg").open||document.activeElement?.matches?.("input,textarea")))return;sessionStorage.setItem("ng-v",v)}catch(e){if(!pediu)return}
+  try{await(await navigator.serviceWorker?.getRegistration())?.update()}catch(e){}
+  try{await(await fetch(location.pathname,{cache:"reload"})).text()}catch(e){}
+  location.reload()}
+
 /* ===== SINCRONIZAÇÃO =====
    Cada aparelho grava só a própria cópia, cifrada (AES-GCM), e lê a de todos. Nada secreto fica neste arquivo:
    o endereço do banco e a chave vêm do código da família, guardado em cada aparelho. */
@@ -380,7 +390,7 @@ async function liga(c){N={...N,...c,dev:N.dev||b64(crypto.getRandomValues(new Ui
 async function copia(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast("Este navegador não deixou copiar.")}}
 async function enviaCod(){const t=`Abra o app Não gosto: ${location.href.split(/[?#]/)[0]}\n\nInstale na tela de início, abra e cole esta mensagem em "Código da família". Não repasse: quem tem o código vê e muda as nossas listas.\n\n${codigo()}`;
   if(navigator.share)try{return await navigator.share({text:t})}catch(e){if(e.name==="AbortError")return}copia(t,"Código copiado.")}
-document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ts)sinc();ES?.close();ES=null}else sinc()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ts)sinc();ES?.close();ES=null}else{sinc();nova()}});
 addEventListener("online",()=>sinc());
 
 /* Soma as listas: em cada marca vale a mais recente */
@@ -403,7 +413,7 @@ document.addEventListener("click",e=>{
     add(){const n=ui.q.trim(),id=ui.cat+":"+slug(n);S.items[id]={cat:ui.cat,name:BASE[id]?.name||n,del:false,t:agora(S.items[id])};setMk(ui.me,id,{l:2});ui.open.add(ui.cat+":"+(BASE[id]?.g||"Da nossa família"));ui.q="";render();toast(`“${n}” adicionado e riscado.`)},
     go(){ui.go??=new Set(mem().map(m=>m.id));ui.go.has(v)?ui.go.delete(v):ui.go.add(v);lista()},
     rm(){if(certeza("Toque de novo para confirmar")){const i=S.items[v]||BASE[v];S.items[v]={cat:i.cat,name:i.name,del:true,t:agora(S.items[v])};save();$("#dlg").close();toast("Tirado da lista.")}},
-    ord:sheetOrd,ordem(){ui[ui.me==="*"?"ordF":"ord"]=v;save();sheetOrd();lista();$(`[data-a=ordem][data-v=${v}]`).focus()},tipos(){ui.tipos=!ui.tipos;save();sheetOrd();lista();$("[data-a=tipos]").focus()},
+    nova(){nova(true)},ord:sheetOrd,ordem(){ui[ui.me==="*"?"ordF":"ord"]=v;save();sheetOrd();lista();$(`[data-a=ordem][data-v=${v}]`).focus()},tipos(){ui.tipos=!ui.tipos;save();sheetOrd();lista();$("[data-a=tipos]").focus()},
     limpar(){LIM={m:ui.me==="*"?"*":ui.me,c:""};sheetLimpa()},lm(){LIM.m=v;sheetLimpa()},lc(){LIM.c=v;sheetLimpa()},
     limpa(){if(certeza("Toque de novo para limpar")){const x=aLimpar();for(const[m,k]of x)S.marks[m][k]={l:0,n:"",t:agora(S.marks[m][k])};save();$("#dlg").close();toast(x.length>1?`${x.length} itens limpos.`:"1 item limpo.")}},
     rest(){for(const i of Object.values(S.items))if(i.del){i.del=false;i.t=agora(i)}save();sheetCfg();toast("Itens de volta.")},
@@ -417,7 +427,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".f
 $("#dlg").addEventListener("close",()=>{document.body.append($("#toast"));render()});
 render();sinc();
 navigator.storage?.persist?.().catch(()=>{});
-if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
+nova();
 </script>
 </body>
 </html>
