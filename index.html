@@ -32,11 +32,15 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 .top{display:flex;align-items:center;gap:8px}
 h1{flex:1;min-width:0;font-size:clamp(1.625rem,8.7vw,2.125rem);line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:0}
+.marca{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-size:clamp(1rem,5vw,1.25rem);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.marca img{border-radius:10px;flex:none}
+.rot{display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;flex:none;margin:22px 0 0;padding:9px 18px 9px 13px;border-radius:14px;background:var(--c);color:#fff;font-size:1.25rem;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+.rc>.rot.mini{display:inline-flex;gap:5px;margin:0 0 6px;padding:4px 10px 4px 7px;border-radius:8px;background:var(--tint);color:var(--pen);font-size:.8125rem;letter-spacing:0}.mini svg.i{width:16px;height:16px}
 .rb,.gear{height:44px;border-radius:22px;background:var(--sheet);box-shadow:var(--sh)}
 .rb{padding:0 16px;font-weight:600;font-size:.9375rem}
 .gear{width:44px;display:grid;place-items:center}.gear svg.i{width:21px;height:21px}
 
-.who{display:flex;justify-content:space-between;margin:22px 0 0}
+.who{display:flex;justify-content:space-between;margin:20px 0 0}
 .who button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:.8125rem;font-weight:500;color:var(--soft)}
 .av{display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:50%;background:var(--tint,var(--fill));color:var(--pen,var(--ink));font-size:1.1875rem;font-weight:650}
 .who .av{outline:2px solid transparent;outline-offset:3px}
@@ -120,7 +124,7 @@ nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:color-mix(in srg
 nav div{max-width:640px;margin:auto;display:flex;padding:0 6px}
 nav button{flex:1;min-width:0;padding:8px 0;font-size:.6875rem;font-weight:550;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px}
 nav svg.i{box-sizing:content-box;padding:3px 15px;border-radius:15px}
-nav [aria-current]{color:var(--ink);font-weight:700}nav [aria-current] svg{background:var(--fill)}
+nav [aria-current]{color:var(--pen);font-weight:700}nav [aria-current] svg{background:var(--c);color:#fff}
 @media(max-width:350px){nav svg.i{padding:3px 9px}}
 
 dialog{border:0;padding:30px 20px calc(env(safe-area-inset-bottom) + 20px);width:100%;max-width:640px;margin:auto auto 0;border-radius:26px 26px 0 0;background:var(--sheet);color:var(--ink);max-height:92dvh;overflow:auto;overscroll-behavior:contain}
@@ -168,12 +172,12 @@ dialog textarea,dialog input,.start input{display:block;width:100%;margin-top:7p
 <script>
 /* ===== ITENS PRÉ-CARREGADOS: edite à vontade. Cada linha é "emoji Tipo": "item|item|item" ===== */
 const DADOS={
-pessoas:{nome:"Pessoas",exemplo:"Buscar ou adicionar pessoa",icone:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7 8-7s8 2 8 7"/>',grupos:{
+pessoas:{nome:"Pessoas",cor:"#0e7490",exemplo:"Buscar ou adicionar pessoa",icone:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7 8-7s8 2 8 7"/>',grupos:{
 "💬 Na conversa":"Quem interrompe|Quem só fala de si|Fofoqueiro|Sabe-tudo|Quem reclama de tudo|Quem fala alto|Quem fala cutucando|Quem dá conselho sem pedir|Quem conta spoiler",
 "🎭 No jeito de ser":"Mentiroso|Arrogante|Puxa-saco|Mal-educado com garçom|Pão-duro|Exibido|Invejoso|Quem se faz de vítima|Falso simpático",
 "🤝 No convívio":"Quem sempre atrasa|Quem cancela em cima da hora|Quem aparece sem avisar|Folgado|Quem não devolve o que pegou|Quem não ajuda na louça|Quem mastiga de boca aberta",
 "📱 Na rua e no celular":"Quem fura fila|Quem cola no carro da frente|Quem ouve áudio no viva-voz|Quem manda áudio de 5 minutos|Quem não larga o celular|Quem conversa no cinema|Quem reclina o banco no avião"}},
-comida:{nome:"Comida",exemplo:"Buscar ou adicionar comida",icone:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2.500 0-3-3-3-5 0-3 1.500-6 3-6z"/>',grupos:{
+comida:{nome:"Comida",cor:"#b4540a",exemplo:"Buscar ou adicionar comida",icone:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2.500 0-3-3-3-5 0-3 1.500-6 3-6z"/>',grupos:{
 "🥬 Verduras e legumes":"Jiló|Quiabo|Berinjela|Beterraba|Brócolis|Couve-flor|Couve-de-bruxelas|Chuchu|Abobrinha|Pimentão|Pepino|Rúcula|Cebola crua|Alho cru|Tomate cru|Cogumelo|Azeitona|Abóbora|Agrião|Aipo|Alcachofra|Alface|Aspargo|Batata-doce|Cebola cozida|Cenoura cozida|Cenoura crua|Couve|Ervilha|Espinafre|Inhame|Kale|Mandioca|Maxixe|Milho|Nabo|Palmito|Rabanete|Repolho|Vagem",
 "🥩 Carnes e ovos":"Fígado|Dobradinha|Língua|Coração de galinha|Moela|Carne malpassada|Gordura da carne|Cordeiro|Carne de porco|Linguiça de sangue|Ovo mole|Ovo cozido|Almôndega|Bacon|Carne bem passada|Carne de caça|Carne de panela|Carne de pato|Carne-seca|Carne moída|Carpaccio|Coelho|Costela|Frango com osso|Linguiça|Mortadela|Omelete|Ovo frito|Pé de porco|Pele de frango|Peru|Presunto|Rabada|Salame|Salsicha|Sobrecoxa|Steak tartare|Torresmo|Vitela",
 "🐟 Do mar":"Peixe cru|Ostra|Polvo|Lula|Camarão|Mexilhão|Sardinha|Anchova|Bacalhau|Arenque cru|Salmão|Atum em lata|Atum fresco|Caranguejo|Caviar|Kani|Lagosta|Ovas de peixe|Peixe com espinha|Peixe com pele|Peixe defumado|Peixe frito|Tilápia|Truta|Vieira",
@@ -187,7 +191,7 @@ comida:{nome:"Comida",exemplo:"Buscar ou adicionar comida",icone:'<path d="M7 3v
 "🍰 Doces":"Uva-passa|Fruta cristalizada|Panetone|Marzipã|Alcaçuz salgado|Chocolate amargo|Chocolate branco|Doce de leite|Marshmallow|Pudim|Bala de goma|Bolo de cenoura|Bolo de frutas|Brigadeiro|Brownie|Cheesecake|Chantili|Cocada|Donut|Gelatina|Goiabada|Halva|Macaron|Mochi|Mousse de maracujá|Paçoca|Quindim|Rapadura|Sorvete de menta|Stroopwafel|Tiramisu|Torta de limão|Torta de maçã",
 "☕ Bebidas":"Café sem açúcar|Chá|Cerveja|Vinho tinto|Uísque|Água com gás|Refrigerante|Energético|Suco verde|Leite de soja|Água de coco|Bubble tea|Café com leite|Cachaça|Caipirinha|Campari|Champanhe|Chá verde|Chimarrão|Coca-Cola|Coca-Cola Zero|Gim|Kombucha|Leite de amêndoas|Leite de aveia|Licor|Matcha|Milk-shake|Refrigerante diet|Rum|Saquê|Smoothie|Suco de caixinha|Suco de tomate|Tequila|Vinho branco|Vinho doce|Vinho rosé|Vodca",
 "🍽️ Jeito de servir":"Comida fria|Comida muito salgada|Sopa|Doce misturado com salgado|Comida gordurosa|Comida apimentada|Sobras de ontem|Comida empapada|Comida congelada|Comida crua|Comida enlatada|Comida misturada no prato|Comida muito quente|Comida queimadinha|Comida sem sal|Fruta na salada|Molho por cima de tudo|Pedaço de cebola escondido"}},
-restaurantes:{nome:"Restaurantes",exemplo:"Buscar ou adicionar restaurante",icone:'<path d="M3 10l1.500-6h15L21 10M4.500 11v10h15V11M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0zM10 21v-5h4v5"/>',grupos:{
+restaurantes:{nome:"Restaurantes",cor:"#a8326e",exemplo:"Buscar ou adicionar restaurante",icone:'<path d="M3 10l1.500-6h15L21 10M4.500 11v10h15V11M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0zM10 21v-5h4v5"/>',grupos:{
 "🌎 Tipos de cozinha":"Japonês|Chinês|Indiano|Tailandês|Coreano|Mexicano|Árabe|Italiano|Francês|Vegano|Frutos do mar|Indonésio|Etíope|Africano|Alemão|Americano|Amazônico|Argentino|Asiático fusion|Baiano|Belga|Brasileiro|Cantonês|Caribenho|Churrascaria|Colombiano|Cubano|Espanhol|Filipino|Georgiano|Grego|Havaiano|Holandês|Húngaro|Inglês|Israelense|Jamaicano|Libanês|Malaio|Marroquino|Mediterrâneo|Mineiro|Nepalês|Nordestino|Paquistanês|Persa|Peruano|Polonês|Português|Russo|Sírio|Surinamês|Szechuan|Tex-mex|Turco|Ucraniano|Vegetariano|Vietnamita",
 "🍔 Hambúrguer e fast food":"McDonald's|Burger King|Five Guys|FEBO|A&W|Arby's|Bob's|Carl's Jr.|Dairy Queen|Giraffas|Habib's|Harvey's|In-N-Out|Jack in the Box|Shake Shack|Smashburger|Smullers|Sonic|Wendy's|Whataburger|White Castle",
 "🍗 Frango":"KFC|Buffalo Wild Wings|Chick-fil-A|Mary Brown's|Nando's|Popeyes|Raising Cane's|St-Hubert|Swiss Chalet|Wingstop",
@@ -198,14 +202,14 @@ restaurantes:{nome:"Restaurantes",exemplo:"Buscar ou adicionar restaurante",icon
 "☕ Cafés e doces":"Starbucks|Tim Hortons|Bagels & Beans|Baskin-Robbins|Ben & Jerry's|Cacau Show|Casa do Pão de Queijo|Cinnabon|Cold Stone Creamery|Costa Coffee|Crumbl|Dunkin'|Fran's Café|Häagen-Dazs|Krispy Kreme|McCafé|Menchie's|Rei do Mate|Second Cup",
 "🪑 Formatos":"Rodízio|Bufê livre|Comida por quilo|Fast food|Menu degustação|Praça de alimentação|Food truck|Bar com petisco|Restaurante de hotel|Restaurante flutuante|Balcão do chef|Brunch|Cervejaria|Drive-thru|Gastropub|Lanchonete|Padaria|Restaurante estrelado|Restaurante giratório|Restaurante temático|Tapas para dividir",
 "👎 O que estraga":"Música alta|Fila de espera|Garçom insistente|Atendimento lento|Cardápio só por QR code|Mesa grudada na outra|Porção minúscula|Mesa na calçada|Ar-condicionado gelado|Banheiro sujo|Gorjeta obrigatória|Televisão ligada|Cheiro de fritura|Cardápio enorme|Copo sujo|Dividir mesa com estranhos|Luz muito baixa|Não aceitar reserva|Prato demorado|Preço alto demais|Sentar em banqueta|Só aceitar dinheiro"}},
-lugares:{nome:"Lugares",exemplo:"Buscar ou adicionar lugar",icone:'<path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.500-7 12-7 12z"/><circle cx="12" cy="9" r="2.500"/>',grupos:{
+lugares:{nome:"Lugares",cor:"#5a6a10",exemplo:"Buscar ou adicionar lugar",icone:'<path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.500-7 12-7 12z"/><circle cx="12" cy="9" r="2.500"/>',grupos:{
 "🎡 Passeios":"Shopping|Museu|Zoológico|Aquário|Parque de diversões|Parque aquático|Cassino|Feira de rua|Outlet|Mercado municipal",
 "🌲 Natureza":"Praia lotada|Praia de pedra|Trilha|Acampamento|Caverna|Lugar com mosquito|Montanha alta|Deserto|Lago gelado|Fazenda",
 "🎉 Noite e eventos":"Balada|Karaokê|Estádio|Show em pé|Festival de música|Bloco de carnaval|Teatro|Ópera|Festa infantil|Casamento longo",
 "🛒 Do dia a dia":"Supermercado cheio|Academia|Salão de beleza|Banco|Cartório|Hospital|Dentista|Aeroporto|Transporte lotado|Estacionamento subterrâneo|Loja de móveis",
 "🌡️ Clima e ambiente":"Lugar muito quente|Lugar muito frio|Lugar com vento|Lugar abafado|Lugar apertado|Lugar alto|Elevador|Lugar com multidão|Lugar escuro|Cidade muito turística",
 "🧳 Viagem":"Cruzeiro|Hostel|Excursão em grupo|Resort com tudo incluído|Voo longo|Viagem longa de carro"}},
-sentidos:{nome:"Sentidos",exemplo:"Buscar ou adicionar sensação",icone:'<path d="M8 13V5a1.500 1.500 0 0 1 3 0v6M11 11V3.500a1.500 1.500 0 0 1 3 0V11M14 11V5a1.500 1.500 0 0 1 3 0v9c0 4-2 7-6 7-3 0-4.500-1.500-6-4.500L3.500 13a1.500 1.500 0 0 1 2.600-1.500L8 14"/>',grupos:{
+sentidos:{nome:"Sentidos",cor:"#4d5b7c",exemplo:"Buscar ou adicionar sensação",icone:'<path d="M8 13V5a1.500 1.500 0 0 1 3 0v6M11 11V3.500a1.500 1.500 0 0 1 3 0V11M14 11V5a1.500 1.500 0 0 1 3 0v9c0 4-2 7-6 7-3 0-4.500-1.500-6-4.500L3.500 13a1.500 1.500 0 0 1 2.600-1.500L8 14"/>',grupos:{
 "🧦 Toque: tecidos e roupa":"Lã que pinica|Etiqueta na nuca|Gola alta|Roupa apertada|Roupa molhada|Meia úmida|Costura da meia|Poliéster|Veludo|Jeans duro|Lençol áspero",
 "🧽 Toque: texturas":"Isopor|Giz|Lixa|Algodão seco|Esponja molhada|Papelão|Coisa pegajosa|Gosma|Massinha|Casca de pêssego|Pano de microfibra|Palito de picolé",
 "🖐️ Toque: na pele":"Areia no pé|Protetor solar|Creme melado|Mão engordurada|Suor|Cabelo molhado nas costas|Fio de cabelo na boca|Farelo na cama|Pisar no molhado de meia|Água fria|Grama na perna|Teia de aranha",
@@ -256,11 +260,12 @@ function render(){
   const M=mem();if(ui.me!=="*"&&!M.some(m=>m.id===ui.me))return inicio();
   const c=DADOS[ui.cat],eu=M.find(m=>m.id===ui.me);
   $("#nav").hidden=false;
-  $("#nav").innerHTML="<div>"+Object.entries(DADOS).map(([k,d])=>`<button data-a="cat" data-v="${k}" ${k===ui.cat&&!ui.res?'aria-current="page"':""}><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d.icone}</svg>${d.nome}</button>`).join("")+"</div>";
+  $("#nav").innerHTML="<div>"+Object.entries(DADOS).map(([k,d])=>`<button data-a="cat" data-v="${k}" class="p" style="--c:${d.cor}" ${k===ui.cat&&!ui.res?'aria-current="page"':""}><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d.icone}</svg>${d.nome}</button>`).join("")+"</div>";
   if(ui.res)return resumo(M);
-  $("#app").innerHTML=`<div class="top"><h1>${c.nome}</h1><button class="rb" data-a="res">Resumo</button><button class="gear" data-a="cfg" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+  $("#app").innerHTML=`<div class="top"><span class="marca"><img src="icon-192.png" alt="" width="38" height="38" onerror="this.remove()"><span>Não gosto</span></span><button class="rb" data-a="res">Resumo</button><button class="gear" data-a="cfg" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
+  <h1 class="rot p" style="--c:${c.cor}">${ic(c.icone)}${c.nome}</h1>
   <div class="who" role="group" aria-label="De quem é a lista">${M.map(m=>`<button class="p" style="--c:${m.color}" data-a="me" data-v="${esc(m.id)}" aria-pressed="${m.id===ui.me}">${av(m)}<span>${esc(m.name)}</span></button>`).join("")}<button data-a="me" data-v="*" aria-pressed="${ui.me==="*"}"><span class="av" aria-hidden="true">${ic(GENTE)}</span><span>Família</span></button></div>
-  ${eu?`<div class="fw">${ic('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>')}<input class="find" type="search" enterkeyhint="done" maxlength="60" aria-label="${c.exemplo}" placeholder="${c.exemplo}" value="${esc(ui.q)}"><button class="ob" id="ord" data-a="ord" aria-label="Ordenar itens">${ic(SETAS)}</button></div>`:""}<div id="list" class="p" style="--c:${eu?.color||"#000"}"></div>`;
+  ${eu?`<div class="fw">${ic('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>')}<input class="find" type="search" enterkeyhint="done" maxlength="60" aria-label="${c.exemplo}" placeholder="Buscar ou adicionar" value="${esc(ui.q)}"><button class="ob" id="ord" data-a="ord" aria-label="Ordenar itens">${ic(SETAS)}</button></div>`:""}<div id="list" class="p" style="--c:${eu?.color||"#000"}"></div>`;
   lista()}
 function lista(){
   const L=$("#list");if(!L)return;if(ui.me==="*")return familia(L);
@@ -288,7 +293,7 @@ const riscados=(m,cat)=>itens(cat).map(i=>({...i,l:mk(m,i.id).l})).filter(i=>i.l
 const comum=()=>Object.keys(DADOS).flatMap(c=>itens(c).map(i=>({i,w:S.fam.filter(m=>mk(m.id,i.id).l)}))).filter(x=>x.w.length>1).sort((a,b)=>b.w.length-a.w.length);
 function resumo(M){const MAX=6,co=comum();let tem=false;
   const pes=M.map(m=>{let n=0;const l=Object.keys(DADOS).map(c=>{const r=riscados(m.id,c);n+=r.length;if(!r.length)return"";const x=r.length-MAX;
-      return`<button class="rc" data-a="ir" data-v="${esc(m.id)}" data-c="${c}"><span class="rk">${DADOS[c].nome}</span><span>${r.slice(0,MAX).map(i=>i.l===3?`<b>${esc(i.name)}</b>`:esc(i.name)).join(", ")}${x>0?` <span class="rk">e mais ${x}</span>`:""}</span></button>`}).join("");
+      return`<button class="rc" data-a="ir" data-v="${esc(m.id)}" data-c="${c}"><span class="rot mini p" style="--c:${DADOS[c].cor}">${ic(DADOS[c].icone)}${DADOS[c].nome}</span><span>${r.slice(0,MAX).map(i=>i.l===3?`<b>${esc(i.name)}</b>`:esc(i.name)).join(", ")}${x>0?` <span class="rk">e mais ${x}</span>`:""}</span></button>`}).join("");
     if(n)tem=true;return`<section class="p rs" style="--c:${m.color}"><h2>${av(m)}${esc(m.name)}${n?`<span class="t">${n} ${n>1?"itens":"item"}</span>`:""}</h2><div class="card">${l||'<p class="hint">Nada riscado ainda.</p>'}</div></section>`}).join("");
   $("#app").innerHTML=`<div class="top"><h1>Resumo</h1><button class="gear" data-a="res" aria-label="Fechar resumo"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   ${tem?'<p class="hint">Em destaque, o que cada um detesta. Toque numa linha para ver a lista completa.</p>':""}
