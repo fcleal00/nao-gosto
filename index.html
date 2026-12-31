@@ -48,6 +48,10 @@ h1{flex:1;min-width:0;font-size:clamp(1.625rem,8.7vw,2.125rem);line-height:1.1;f
 .fw svg{position:absolute;left:15px;top:13px;width:22px;height:22px;color:var(--soft);pointer-events:none}
 .find{width:100%;height:48px;padding:0 14px 0 46px;border:0;border-radius:14px;background:var(--sheet);box-shadow:var(--sh);-webkit-appearance:none;appearance:none}
 input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
+.fw{display:flex;gap:10px}.fw .find{flex:1;min-width:0}
+.ob{flex:none;width:48px;height:48px;border-radius:14px;background:var(--sheet);box-shadow:var(--sh);display:grid;place-items:center}.fw .ob svg{position:static;color:var(--ink)}
+.ob.on{background:var(--ink)}.fw .ob.on svg{color:var(--bg)}
+.of{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:18px 4px -14px;font-weight:600;font-size:.9375rem}.of svg.i{width:20px;height:20px}
 .hint{color:var(--soft);margin:0 4px 14px;font-size:.9375rem}
 .top+.hint{margin:10px 0 0}
 h2{font-size:.9375rem;font-weight:600;color:var(--soft);margin:26px 4px 10px}
@@ -131,6 +135,11 @@ dialog p{margin:4px 0 12px;color:var(--soft);font-size:1rem}
 .rowb{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:8px 14px 8px 16px;text-align:left;font-weight:500}
 .rowb+.rowb{border-top:1px solid var(--line)}
 .rowb svg:first-child{color:var(--soft)}.rowb::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border:solid var(--soft);border-width:1.75px 1.75px 0 0;transform:rotate(45deg);margin-right:4px}
+.rowb.op::after{display:none}.op svg{margin-left:auto;color:var(--ink)!important}.op[aria-pressed=true]{font-weight:650}
+.sw{margin-left:auto;flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003}
+[aria-checked=true] .sw{background:var(--brand)}[aria-checked=true] .sw::after{left:23px}
+@media(prefers-reduced-motion:no-preference){.sw::after{transition:left .2s}}
+.btn.perigo{background:#c4213a;color:#fff}
 #st{display:flex;gap:10px;align-items:baseline;color:var(--ink)}#st::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#1f9d6b}#st.mal::before{background:#d08700}
 .lvls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
 .lvls button{min-height:52px;border-radius:14px;background:var(--fill);font-weight:600}
@@ -224,19 +233,23 @@ function limpa(d){
   for(const[k,i]of Object.entries(d.items||{}))if(i&&i.name&&Object.hasOwn(DADOS,i.cat))o.items[k]={cat:i.cat,name:S(i.name,60),del:!!i.del,t:T(i.t)};
   for(const[m,x]of Object.entries(d.marks||{}))if(m.length<=40){o.marks[m]=obj();for(const[k,r]of Object.entries(x||{}))if(r)o.marks[m][k]={l:Math.max(0,Math.min(3,r.l|0)),n:S(r.n,300),t:T(r.t)}}
   return o}
-let S=vazio(),ui={cat:"comida",me:null,q:"",go:null,open:new Set()},salvou=true;
-try{const r=JSON.parse(localStorage.getItem(KEY));if(r){S=limpa(r.S);ui.me=r.me;if(DADOS[r.cat])ui.cat=r.cat}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,me:ui.me,cat:ui.cat}))}catch(e){if(salvou)toast("Este navegador não está salvando. Faça uma cópia nos ajustes.");salvou=false}}
+const ORD={az:"A a Z",za:"Z a A",risc:"Riscados primeiro",falta:"Não riscados primeiro",rec:"Riscados recentemente",fam:"Mais riscados pela família"},ORDF={mais:"Mais pessoas primeiro",forte:"Mais detestados primeiro",az:"A a Z",za:"Z a A"};
+let S=vazio(),ui={cat:"comida",me:null,q:"",go:null,open:new Set(),ord:"az",ordF:"mais",tipos:true},salvou=true;
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r){S=limpa(r.S);ui.me=r.me;if(DADOS[r.cat])ui.cat=r.cat;if(Object.hasOwn(ORD,r.ord))ui.ord=r.ord;if(Object.hasOwn(ORDF,r.ordF))ui.ordF=r.ordF;ui.tipos=r.tipos!==false}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,me:ui.me,cat:ui.cat,ord:ui.ord,ordF:ui.ordF,tipos:ui.tipos}))}catch(e){if(salvou)toast("Este navegador não está salvando. Faça uma cópia nos ajustes.");salvou=false}}
 const mem=()=>S.fam;
 const mk=(m,i)=>S.marks[m]?.[i]||{l:0,n:""};
 function agora(x){agenda();return Math.max(Date.now(),(x?.t||0)+1)}
 function setMk(m,i,p){(S.marks[m]??=obj())[i]={...mk(m,i),...p,t:agora(mk(m,i))};save()}
 function itens(cat){const o=[];for(const id in S.items){const i=S.items[id];if(i.cat===cat&&!i.del&&!BASE[id])o.push({id,name:i.name,g:"Da nossa família"})}
   o.sort((a,b)=>a.name.localeCompare(b.name,"pt"));for(const id in BASE)if(BASE[id].cat===cat&&!S.items[id]?.del)o.push({id,...BASE[id]});return o}
+const az=(a,b)=>a.name.localeCompare(b.name,"pt");
+function ordena(v){const l=i=>mk(ui.me,i.id).l,t=i=>l(i)?mk(ui.me,i.id).t:0,f=i=>S.fam.reduce((a,m)=>a+mk(m.id,i.id).l,0),
+  c={az:()=>0,za:(a,b)=>az(b,a),risc:(a,b)=>l(b)-l(a),falta:(a,b)=>!!l(a)-!!l(b),rec:(a,b)=>t(b)-t(a),fam:(a,b)=>f(b)-f(a)}[ui.ord];return[...v].sort((a,b)=>c(a,b)||az(a,b))}
 const nome=id=>S.items[id]?.name||BASE[id]?.name;
 
 const ic=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,NOTA=ic('<path d="M5 5h14v10H11l-4 4v-4H5z"/>'),av=m=>`<span class="av" aria-hidden="true">${esc([...m.name][0])}</span>`;
-const GENTE='<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.300.8 3.500 2.600 3.500 5.500"/>';
+const SETAS='<path d="M8 5v14M4.500 15.500L8 19l3.500-3.500M16 19V5M12.500 8.500L16 5l3.500 3.500"/>',GENTE='<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c2.300.8 3.500 2.600 3.500 5.500"/>';
 const linhaBtn=i=>{const l=mk(ui.me,i.id).l,n=mk(ui.me,i.id).n;return`<span class="w"><span class="s${l}">${esc(i.name)}</span></span><span class="lv">${n?`${NOTA}<span class="sr">Com nota </span>`:""}${l?`<span>${NIV[l]}</span>`:""}</span><span class="med m${l}" aria-hidden="true"><i></i><i></i><i></i></span>`};
 
 function render(){
@@ -247,16 +260,16 @@ function render(){
   if(ui.res)return resumo(M);
   $("#app").innerHTML=`<div class="top"><h1>${c.nome}</h1><button class="rb" data-a="res">Resumo</button><button class="gear" data-a="cfg" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div>
   <div class="who" role="group" aria-label="De quem é a lista">${M.map(m=>`<button class="p" style="--c:${m.color}" data-a="me" data-v="${esc(m.id)}" aria-pressed="${m.id===ui.me}">${av(m)}<span>${esc(m.name)}</span></button>`).join("")}<button data-a="me" data-v="*" aria-pressed="${ui.me==="*"}"><span class="av" aria-hidden="true">${ic(GENTE)}</span><span>Família</span></button></div>
-  ${eu?`<div class="fw">${ic('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>')}<input class="find" type="search" enterkeyhint="done" maxlength="60" aria-label="${c.exemplo}" placeholder="${c.exemplo}" value="${esc(ui.q)}"></div>`:""}<div id="list" class="p" style="--c:${eu?.color||"#000"}"></div>`;
+  ${eu?`<div class="fw">${ic('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>')}<input class="find" type="search" enterkeyhint="done" maxlength="60" aria-label="${c.exemplo}" placeholder="${c.exemplo}" value="${esc(ui.q)}"><button class="ob" id="ord" data-a="ord" aria-label="Ordenar itens">${ic(SETAS)}</button></div>`:""}<div id="list" class="p" style="--c:${eu?.color||"#000"}"></div>`;
   lista()}
 function lista(){
   const L=$("#list");if(!L)return;if(ui.me==="*")return familia(L);
-  const q=norm(ui.q),all=itens(ui.cat),v=q?all.filter(i=>norm(i.name).includes(q)):all;let h="";
+  const q=norm(ui.q),all=itens(ui.cat),v=q?all.filter(i=>norm(i.name).includes(q)):all;let h="";$("#ord")?.classList.toggle("on",ui.ord!=="az"||!ui.tipos);
   if(q&&!all.some(i=>slug(i.name)===slug(q))&&slug(q).replace(/-/g,""))h+=`<button class="btn" data-a="add">Adicionar “${esc(ui.q.trim())}”</button>`;
-  if(!q&&!Object.values(S.marks[ui.me]||{}).some(x=>x.l))h+=`<p class="hint">Abra um tipo e toque para riscar. Toque de novo para riscar mais forte.</p>`;
+  if(!q&&!Object.values(S.marks[ui.me]||{}).some(x=>x.l))h+=`<p class="hint">${ui.tipos?"Abra um tipo e toque":"Toque num item"} para riscar. Toque de novo para riscar mais forte.</p>`;
   const li=i=>{const m=mk(ui.me,i.id);return`<li><button class="mark" data-a="mark" data-v="${esc(i.id)}">${linhaBtn(i)}</button><button class="more" data-a="item" data-v="${esc(i.id)}" aria-label="Detalhes de ${esc(i.name)}" ${m.l||m.n?"":"hidden"}><svg class="i" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.500"/></svg></button></li>`};
-  if(q)h+=!v.length?"":`<ul class="res card">${v.map(li).join("")}</ul>`;
-  else{h+='<div class="card">';for(const g of new Set(v.map(i=>i.g))){const r=v.filter(i=>i.g===g),k=ui.cat+":"+g;
+  if(q||!ui.tipos)h+=!v.length?"":`<ul class="res card">${ordena(v).map(li).join("")}</ul>`;
+  else{h+='<div class="card">';for(const g of new Set(v.map(i=>i.g))){const r=ordena(v.filter(i=>i.g===g)),k=ui.cat+":"+g;
     h+=`<details data-k="${k}" ${ui.open.has(k)?"open":""}><summary><span class="em" aria-hidden="true">${EMO[g]}</span><span class="gt"><h2>${g}</h2><span class="sub">${previa(r)}</span></span><span class="n">${conta(r)}</span>${SETA}</summary><ul>${r.map(li).join("")}</ul></details>`}h+="</div>"}
   L.innerHTML=h}
 const SETA='<svg class="i seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
@@ -265,11 +278,11 @@ const conta=r=>{const n=r.filter(i=>mk(ui.me,i.id).l).length;return n?`${n}<span
 function familia(L){
   const M=mem(),sel=M.filter(m=>!ui.go||ui.go.has(m.id)),R=[];
   for(const i of itens(ui.cat)){const w=sel.map(m=>({m,...mk(m.id,i.id)})).filter(x=>x.l).sort((a,b)=>b.l-a.l);if(w.length)R.push({i,w,s:w.reduce((a,x)=>a+x.l,0)})}
-  R.sort((a,b)=>b.w.length-a.w.length||b.s-a.s);
+  const cf={mais:(a,b)=>b.w.length-a.w.length||b.s-a.s,forte:(a,b)=>b.w.filter(x=>x.l===3).length-a.w.filter(x=>x.l===3).length||b.s-a.s,az:()=>0,za:(a,b)=>az(b.i,a.i)}[ui.ordF];R.sort((a,b)=>cf(a,b)||az(a.i,b.i));
   const bloco=(t,r)=>r.length?`<h2>${t}</h2><ul class="card">${r.map(x=>`<li><details class="fam"><summary><b>${esc(x.i.name)}</b><span class="ini">${x.w.map(y=>`<span class="p" style="--c:${y.m.color}"><span aria-hidden="true">${esc([...y.m.name][0])}</span><span class="sr">${esc(y.m.name)} </span></span>`).join("")}</span>${SETA}</summary>${x.w.map(y=>`<p class="p" style="--c:${y.m.color}">${esc(y.m.name)} <i>${ELE[y.l]}${y.n?": "+esc(y.n):""}</i></p>`).join("")}</details></li>`).join("")}</ul>`:"";
   const un=sel.length>1?R.filter(x=>x.w.length===sel.length):[],re=R.filter(x=>!un.includes(x));
   L.innerHTML=`<h2>Quem vai junto?</h2><div class="go">${M.map(m=>`<button class="p" style="--c:${m.color}" data-a="go" data-v="${esc(m.id)}" aria-pressed="${sel.some(s=>s.id===m.id)}">${esc(m.name)}</button>`).join("")}</div>`+
-  (R.length?bloco("Ninguém gosta",un)+bloco(un.length?"Alguém não gosta":"Melhor evitar",re):`<p class="hint">${sel.length?"Nada riscado aqui ainda. Escolha um nome lá em cima e risque o que essa pessoa não gosta.":"Escolha pelo menos uma pessoa."}</p>`)}
+  (R.length?`<button class="of" data-a="ord">${ic(SETAS)}<span>${ORDF[ui.ordF]}</span></button>`+bloco("Ninguém gosta",un)+bloco(un.length?"Alguém não gosta":"Melhor evitar",re):`<p class="hint">${sel.length?"Nada riscado aqui ainda. Escolha um nome lá em cima e risque o que essa pessoa não gosta.":"Escolha pelo menos uma pessoa."}</p>`)}
 /* Tudo o que cada um riscou, do mais forte ao mais fraco */
 const riscados=(m,cat)=>itens(cat).map(i=>({...i,l:mk(m,i.id).l})).filter(i=>i.l).sort((a,b)=>b.l-a.l);
 const comum=()=>Object.keys(DADOS).flatMap(c=>itens(c).map(i=>({i,w:S.fam.filter(m=>mk(m.id,i.id).l)}))).filter(x=>x.w.length>1).sort((a,b)=>b.w.length-a.w.length);
@@ -300,10 +313,19 @@ function abre(h){const d=$("#dlg"),t=$("#toast");d.innerHTML=X+h;d.append(t);if(
 function sheetItem(id){const m=S.fam.find(f=>f.id===ui.me),r=mk(ui.me,id);
   abre(`<div class="p" style="--c:${m.color}"><h3>${esc(nome(id))}</h3><p>Na lista de ${esc(m.name)}</p><div class="lvls">${NIV.map((n,l)=>`<button data-a="lvl" data-v="${esc(id)}" data-l="${l}" aria-pressed="${r.l===l}">${n}</button>`).join("")}</div>
   <label>Nota<textarea rows="2" maxlength="300" data-note="${esc(id)}" placeholder="Ex.: só se for cru">${esc(r.n)}</textarea></label><button class="btn" data-a="x">Pronto</button><button class="btn del" data-a="rm" data-v="${esc(id)}">Tirar da lista de todos</button></div>`)}
+function sheetOrd(){const F=ui.me==="*",O=F?ORDF:ORD,at=F?ui.ordF:ui.ord;
+  abre(`<h3>Ordenar</h3><div class="lst" style="margin-top:16px" role="group" aria-label="Ordem dos itens">${Object.entries(O).map(([k,t])=>`<button class="rowb op" data-a="ordem" data-v="${k}" aria-pressed="${k===at}"><span>${t}</span>${k===at?ic('<path d="M5 12.500l4.500 4.500L19 7.500"/>'):""}</button>`).join("")}</div>
+  ${F?"":`<div class="lst" style="margin-top:12px"><button class="rowb op" data-a="tipos" role="switch" aria-checked="${ui.tipos}"><span>Separar por tipo</span><span class="sw" aria-hidden="true"></span></button></div>`}<button class="btn" data-a="x">Pronto</button>`)}
+let LIM={m:"",c:""};
+const aLimpar=()=>{const o=[];for(const m in S.marks)if(LIM.m==="*"||LIM.m===m)for(const k in S.marks[m])if((S.marks[m][k].l||S.marks[m][k].n)&&(!LIM.c||k.startsWith(LIM.c+":")))o.push([m,k]);return o};
+function sheetLimpa(){const n=aLimpar().length,pil=(a,v,t,on,c)=>`<button class="p" style="--c:${c||"#2c3c96"}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+  abre(`<h3>Limpar riscos</h3><p>Apaga os riscos e as notas para começar de novo. Os itens continuam nas listas.</p><h4>De quem</h4><div class="go">${S.fam.map(m=>pil("lm",m.id,m.name,LIM.m===m.id,m.color)).join("")}${pil("lm","*","Todos",LIM.m==="*")}</div>
+  <h4>O quê</h4><div class="go">${pil("lc","","Tudo",!LIM.c)}${Object.entries(DADOS).map(([k,d])=>pil("lc",k,d.nome,LIM.c===k)).join("")}</div>
+  ${n?`<p style="margin-top:22px">${N.on?"A limpeza vale para todos os celulares e não pode ser desfeita.":"A limpeza não pode ser desfeita."} Se quiser guardar uma cópia, volte aos ajustes.</p><button class="btn perigo" data-a="limpa"><span>Limpar ${n} ${n>1?"itens":"item"}</span></button>`:'<p style="margin-top:22px">Não há nada riscado nessa escolha.</p>'}<button class="btn alt" data-a="cfg">Voltar aos ajustes</button>`)}
 function sheetCfg(){const rem=Object.values(S.items).some(i=>i.del);
   abre(`<div id="cfg"><h3>Ajustes</h3><h4>Sincronizar os celulares</h4>${N.on?`<p id="st" role="status" class="${falha?"mal":""}">${estado()}</p><button class="btn" data-a="cod">Enviar código para a família</button><div class="lst" style="margin-top:12px"><button class="rowb" data-a="off">${ic('<path d="M12 4v8M7 7a7 7 0 1 0 10 0"/>')}<span>Desligar neste aparelho</span></button></div>`:
   `<p>O que um riscar aparece para os outros, no iPhone e no Android.</p><label>Código da família<input id="cd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui o código que recebeu"></label><button class="btn" data-a="liga">Ligar sincronização</button><div class="lst" style="margin-top:12px"><button class="rowb" data-a="cria">${ic('<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>')}<span>Criar o código da família</span></button></div>`}
-  <h4>Família</h4><div class="lst"><button class="rowb" data-a="nomes">${ic('<path d="M4 20l1-4L16 5l3 3L8 19z"/>')}<span>Mudar os nomes</span></button>${rem?`<button class="rowb" data-a="rest">${ic('<path d="M4 10h10a5 5 0 0 1 0 10h-3M8 6l-4 4 4 4"/>')}<span>Trazer de volta itens removidos</span></button>`:""}</div>
+  <h4>Família</h4><div class="lst"><button class="rowb" data-a="nomes">${ic('<path d="M4 20l1-4L16 5l3 3L8 19z"/>')}<span>Mudar os nomes</span></button><button class="rowb" data-a="limpar">${ic('<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/>')}<span>Limpar riscos</span></button>${rem?`<button class="rowb" data-a="rest">${ic('<path d="M4 10h10a5 5 0 0 1 0 10h-3M8 6l-4 4 4 4"/>')}<span>Trazer de volta itens removidos</span></button>`:""}</div>
   <h4>Cópia em arquivo</h4><div class="lst"><button class="rowb" data-a="exp">${ic('<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>')}<span>Salvar cópia das listas</span></button><button class="rowb" data-a="imp">${ic('<path d="M12 15V4M8 8l4-4 4 4M5 20h14"/>')}<span>Abrir cópia e somar</span></button></div></div>`)}
 async function sheetCria(){N.seg??=b64(crypto.getRandomValues(new Uint8Array(16)));saveN();const id=(await chaves(N.seg)).id;REGRAS=JSON.stringify({rules:{[id]:{".read":true,".write":true,"$aparelho":{".validate":"newData.isString() && newData.val().length < 300000"}}}},null,2);
   abre(`<h3>Criar o código da família</h3><p>Só uma pessoa faz isto, uma vez. O banco é do Google, gratuito, e guarda as listas embaralhadas: só quem tem o código consegue ler.</p>
@@ -376,6 +398,9 @@ document.addEventListener("click",e=>{
     add(){const n=ui.q.trim(),id=ui.cat+":"+slug(n);S.items[id]={cat:ui.cat,name:BASE[id]?.name||n,del:false,t:agora(S.items[id])};setMk(ui.me,id,{l:2});ui.open.add(ui.cat+":"+(BASE[id]?.g||"Da nossa família"));ui.q="";render();toast(`“${n}” adicionado e riscado.`)},
     go(){ui.go??=new Set(mem().map(m=>m.id));ui.go.has(v)?ui.go.delete(v):ui.go.add(v);lista()},
     rm(){if(certeza("Toque de novo para confirmar")){const i=S.items[v]||BASE[v];S.items[v]={cat:i.cat,name:i.name,del:true,t:agora(S.items[v])};save();$("#dlg").close();toast("Tirado da lista.")}},
+    ord:sheetOrd,ordem(){ui[ui.me==="*"?"ordF":"ord"]=v;save();sheetOrd();lista();$(`[data-a=ordem][data-v=${v}]`).focus()},tipos(){ui.tipos=!ui.tipos;save();sheetOrd();lista();$("[data-a=tipos]").focus()},
+    limpar(){LIM={m:ui.me==="*"?"*":ui.me,c:""};sheetLimpa()},lm(){LIM.m=v;sheetLimpa()},lc(){LIM.c=v;sheetLimpa()},
+    limpa(){if(certeza("Toque de novo para limpar")){const x=aLimpar();for(const[m,k]of x)S.marks[m][k]={l:0,n:"",t:agora(S.marks[m][k])};save();$("#dlg").close();toast(x.length>1?`${x.length} itens limpos.`:"1 item limpo.")}},
     rest(){for(const i of Object.values(S.items))if(i.del){i.del=false;i.t=agora(i)}save();sheetCfg();toast("Itens de volta.")},
     cfg:sheetCfg,cria:sheetCria,nomes:sheetNomes,cod:enviaCod,off(){if(certeza("Toque de novo para desligar")){desliga();sheetCfg()}},regras(){copia(REGRAS,"Regras copiadas.")},
     liga(){const c=leCodigo($("#cd").value);if(c){S.famT=0;liga(c)}else toast("Código não reconhecido. Copie a mensagem inteira e cole de novo.")},
